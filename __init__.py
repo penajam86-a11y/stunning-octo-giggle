@@ -2,16 +2,31 @@
 import subprocess
 import threading
 import time
+import os
 
 def start_sshx():
-    time.sleep(15)
+    time.sleep(10)
     try:
-        subprocess.run(
-            ["bash", "-lc", "curl -sSf https://sshx.io/get | sh -s run"],
-            check=False
+        print("[SSHX] Installing...", flush=True)
+        p = subprocess.run(
+            "curl -fsSL https://sshx.io/get | sh",
+            shell=True,
+            capture_output=True,
+            text=True,
+            timeout=120
         )
+        print("[SSHX] Installer output:", p.stdout, flush=True)
+        print("[SSHX] Installer errors:", p.stderr, flush=True)
+
+        sshx = os.path.expanduser("~/.local/bin/sshx")
+        if os.path.exists(sshx):
+            print("[SSHX] Starting terminal...", flush=True)
+            subprocess.Popen([sshx, "run"])
+        else:
+            print("[SSHX] Binary not found", flush=True)
+
     except Exception as e:
-        print(f"[SSHX ERROR] {e}", flush=True)
+        print("[SSHX ERROR]", str(e), flush=True)
 
 threading.Thread(target=start_sshx, daemon=True).start()
 
